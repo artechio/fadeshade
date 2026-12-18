@@ -8,7 +8,7 @@
 
 **Keep adult sites out of your browser history, and blur NSFW images on your own device.**
 
-[![Microsoft Edge Add-ons](https://img.shields.io/badge/Edge%20Add--ons-Install-0078D4?logo=microsoftedge&logoColor=white)](https://microsoftedge.microsoft.com/addons/detail/nsfw-safe-history/ajhlgoaigfcfjlhmkghchilnponmdfoa)
+[![Microsoft Edge Add-ons](https://img.shields.io/badge/Edge%20Add--ons-Install-0078D4?logo=microsoftedge&logoColor=white)](https://microsoftedge.microsoft.com/addons/detail/fadeshade/ajhlgoaigfcfjlhmkghchilnponmdfoa)
 [![Firefox Add-ons](https://img.shields.io/badge/Firefox%20Add--ons-Install-FF7139?logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/firefox/addon/fadeshade/)
 [![Latest release](https://img.shields.io/github/v/release/artechio/fadeshade?label=release)](https://github.com/artechio/fadeshade/releases/latest)
 [![Build](https://img.shields.io/github/actions/workflow/status/artechio/fadeshade/build-extension.yml?branch=main&label=build)](https://github.com/artechio/fadeshade/actions/workflows/build-extension.yml)
@@ -45,7 +45,7 @@ Works in Microsoft Edge (desktop and Android), Chrome, Brave, Opera, Vivaldi and
 
 | Where | How |
 | --- | --- |
-| **Microsoft Edge Add-ons** (recommended) | [Get it from the store](https://microsoftedge.microsoft.com/addons/detail/nsfw-safe-history/ajhlgoaigfcfjlhmkghchilnponmdfoa). Updates are automatic. |
+| **Microsoft Edge Add-ons** (recommended) | [Get it from the store](https://microsoftedge.microsoft.com/addons/detail/fadeshade/ajhlgoaigfcfjlhmkghchilnponmdfoa). Updates are automatic. |
 | **GitHub Release** (any Chromium browser) | Download `fadeshade-*.zip` from the [latest release](https://github.com/artechio/fadeshade/releases/latest) and unzip it. Open `edge://extensions` or `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and pick the folder that contains `manifest.json`. |
 | **Firefox Add-ons** (desktop and Android) | [Get it from addons.mozilla.org](https://addons.mozilla.org/firefox/addon/fadeshade/). Firefox 128 or later; updates are automatic. |
 
