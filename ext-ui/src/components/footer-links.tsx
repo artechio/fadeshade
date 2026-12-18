@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils"
 
 const ISSUE_URL = "https://github.com/artechio/fadeshade/issues"
 const EDGE_URL =
-  "https://microsoftedge.microsoft.com/addons/detail/nsfw-safe-history/ajhlgoaigfcfjlhmkghchilnponmdfoa"
+  "https://microsoftedge.microsoft.com/addons/detail/fadeshade/ajhlgoaigfcfjlhmkghchilnponmdfoa"
 const FIREFOX_URL = "https://addons.mozilla.org/firefox/addon/fadeshade/"
 // Firefox pages are served from moz-extension://; send those users to their own store.
 const RATE_URL =
