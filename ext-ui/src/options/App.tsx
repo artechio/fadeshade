@@ -654,17 +654,15 @@ export function OptionsApp() {
 
   return (
     <div className="bg-background text-foreground min-h-screen">
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-5 md:p-8">
-        <header className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <img
-              src={chrome.runtime.getURL("assets/icon128.png")}
-              alt=""
-              className="size-9 rounded-lg"
-            />
-            <div className="flex min-w-0 flex-col gap-0.5">
-              <h1 className="text-lg font-semibold tracking-tight">Fadeshade</h1>
-              <p className="text-muted-foreground text-xs leading-snug">
+      <div className="noir-stagger mx-auto flex w-full max-w-3xl flex-col gap-4 p-5 md:p-8">
+        <header className="flex items-center justify-between gap-3 pt-2 pb-1">
+          <div className="flex min-w-0 items-center gap-3">
+            <img src={chrome.runtime.getURL("assets/icon128.png")} alt="" className="size-11" />
+            <div className="flex min-w-0 flex-col gap-1">
+              <h1 className="text-[34px] leading-none font-extrabold tracking-[-0.045em]">
+                Fadeshade
+              </h1>
+              <p className="text-muted-foreground text-[13px] leading-snug">
                 {t("Control which sites appear in your history and when to blur adult content.")}
               </p>
             </div>

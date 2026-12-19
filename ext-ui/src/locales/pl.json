@@ -441,5 +441,8 @@
   "Not available in this browser": "Niedostępne w tej przeglądarce",
   "Closes filtered tabs.": "Zamyka filtrowane karty.",
   "Closes {tabs}.": "Zamyka: {tabs}.",
-  "No tabs to close.": "Brak kart do zamknięcia."
+  "No tabs to close.": "Brak kart do zamknięcia.",
+  "Active": "Aktywne",
+  "Paused": "Wstrzymane",
+  "Turned off": "Wyłączone"
 }

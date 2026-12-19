@@ -378,5 +378,8 @@
   "Not available in this browser": "此浏览器不支持",
   "Closes filtered tabs.": "关闭被过滤的标签页。",
   "Closes {tabs}.": "关闭 {tabs}。",
-  "No tabs to close.": "没有要关闭的标签页。"
+  "No tabs to close.": "没有要关闭的标签页。",
+  "Active": "已启用",
+  "Paused": "已暂停",
+  "Turned off": "已关闭"
 }
