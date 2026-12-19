@@ -208,7 +208,7 @@ Every push to `main` builds the extension and publishes a GitHub Release with th
 
 ## Contributing
 
-Bug reports and pull requests are welcome. [Open an issue](https://github.com/artechio/fadeshade/issues) for false positives, sites that break, or feature ideas. Run `npm test` before you send a PR.
+Bug reports, translations and pull requests are welcome. [Open an issue](https://github.com/artechio/fadeshade/issues/new/choose) for wrong blurs, sites that break, or feature ideas, and see [CONTRIBUTING.md](CONTRIBUTING.md) before you send a pull request. Security problems: [SECURITY.md](SECURITY.md). Accessibility: [ACCESSIBILITY.md](ACCESSIBILITY.md). Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 

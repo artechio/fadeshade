@@ -1,0 +1,29 @@
+name: Site list
+description: A site is missing from the adult-site list, or is on it by mistake.
+labels: [site-list]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The adult-site list comes from the public [Steven Black hosts list](https://github.com/StevenBlack/hosts) (porn category). A site added or removed there reaches Fadeshade with the next list update. You can always add sites yourself in Settings → Additional sites to filter, or exempt them in Settings → Exceptions to the adult-site list.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What's wrong?
+      options:
+        - An adult site is missing
+        - A safe site is on the list
+    validations:
+      required: true
+  - type: input
+    id: domain
+    attributes:
+      label: Domain
+      description: The domain only, without a path.
+      placeholder: example.com
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Anything else?
