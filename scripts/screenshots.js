@@ -13,25 +13,31 @@ const STORE_DIR = path.join(ROOT, 'docs/store/screenshots');
 const HOST = 'demo-gallery.example.com';
 const SCALE = 2;
 
-// Six calm landscapes: sky, sun and a hill line in different colours.
+// Six landscapes in the Noir colours: a dark sky, a sun and two crisp hills in one of the
+// extension's tints.
 const SCENES = [
-    ['#7cc0ee', '#cfe8fa', '#6b3a3f', '#f6f0c8'],
-    ['#eba27a', '#f7d9b8', '#336366', '#fbe3c0'],
-    ['#a77ae8', '#d7c2f5', '#6b6545', '#efe2f7'],
-    ['#79e3a0', '#c7f2d6', '#5a3566', '#d9f7e2'],
-    ['#ef86b5', '#f7c4da', '#55744e', '#fbe2ee'],
-    ['#ead27a', '#f6ebbf', '#2f5966', '#fbf3d6']
+    // sky top, sky bottom, far hill, near hill, sun
+    ['#0d0d0d', '#1c2410', '#3f7d0c', '#98fa33', '#98fa33'],
+    ['#0d0d0d', '#1d1830', '#4b3d8f', '#b7a4ff', '#f2f2ef'],
+    ['#0d0d0d', '#2a1520', '#8f3d5e', '#ff92b6', '#f4bd52'],
+    ['#0d0d0d', '#2a2010', '#8a6420', '#f4bd52', '#f2f2ef'],
+    ['#0d0d0d', '#10241d', '#2f7d63', '#7fe9c3', '#98fa33'],
+    ['#0d0d0d', '#101e2a', '#2f5f86', '#8fcfff', '#ff92b6']
 ];
 
-function sceneSvg([sky, haze, hill, sun], index) {
-    const hillPath = index % 2
-        ? 'M0 300 C 160 220 300 200 420 250 S 560 300 600 280 L600 400 L0 400 Z'
-        : 'M0 290 C 120 260 260 250 380 270 S 540 300 600 270 L600 400 L0 400 Z';
+function sceneSvg([top, bottom, far, near, sun], index) {
+    const farPath = index % 2
+        ? 'M0 250 C 140 190 260 180 380 220 S 540 250 600 230 L600 400 L0 400 Z'
+        : 'M0 240 C 110 210 250 200 360 225 S 520 260 600 220 L600 400 L0 400 Z';
+    const nearPath = index % 2
+        ? 'M0 320 C 160 250 300 240 420 280 S 560 320 600 300 L600 400 L0 400 Z'
+        : 'M0 300 C 120 280 260 270 380 290 S 540 320 600 290 L600 400 L0 400 Z';
     return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400">
-  <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky}"/><stop offset="1" stop-color="${haze}"/></linearGradient></defs>
+  <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs>
   <rect width="600" height="400" fill="url(#s)"/>
-  <circle cx="${index % 2 ? 450 : 140}" cy="120" r="44" fill="${sun}" opacity=".9"/>
-  <path d="${hillPath}" fill="${hill}"/>
+  <circle cx="${index % 2 ? 450 : 140}" cy="120" r="44" fill="${sun}"/>
+  <path d="${farPath}" fill="${far}"/>
+  <path d="${nearPath}" fill="${near}"/>
 </svg>`);
 }
 
