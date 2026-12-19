@@ -37,12 +37,13 @@ function sceneSvg([sky, haze, hill, sun], index) {
 
 const galleryHtml = `<!doctype html><html><head><meta charset="utf-8"><title>Demo gallery</title>
 <style>
-  body { margin: 0; font: 16px/1.4 Inter, system-ui, sans-serif; background: #f4f5f7; color: #1f2328; }
-  header { background: #fff; border-bottom: 1px solid #e3e5e8; padding: 18px 28px; font-size: 22px; font-weight: 600; }
-  main { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; padding: 24px 28px; }
-  figure { margin: 0; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
-  img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
-  figcaption { padding: 10px 12px; color: #57606a; }
+  /* The demo site in the Noir colours, to match the extension. */
+  body { margin: 0; font: 16px/1.4 Inter, system-ui, sans-serif; background: #0a0a0a; color: #f2f2ef; }
+  header { padding: 22px 28px 6px; font-size: 26px; font-weight: 800; letter-spacing: -0.03em; }
+  main { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 18px 28px 28px; }
+  figure { margin: 0; background: #141414; border-radius: 20px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.06); }
+  img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 20px 20px 0 0; }
+  figcaption { padding: 10px 14px 12px; color: #9a9a96; font-size: 14px; font-weight: 500; }
 </style></head><body><header>Demo gallery</header><main>
 ${SCENES.map((_, i) => `<figure><img src="/img/${i + 1}.png" alt=""><figcaption>Photo ${i + 1}</figcaption></figure>`).join('\n')}
 </main></body></html>`;
@@ -172,7 +173,7 @@ async function main() {
               .popup { height: 700px; border-radius: 18px; box-shadow: 0 30px 80px rgba(0,0,0,.6); border: 1px solid #2a2d31; }
               .zoom { width: 560px; height: 440px; object-fit: cover; object-position: top; }
               .pair { display: grid; gap: 18px; width: 560px; }
-              .pair img { width: 100%; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+              .pair img { width: 100%; border-radius: 22px; border: 1px solid rgba(255,255,255,.08); box-shadow: 0 20px 60px rgba(0,0,0,.6); }
               .wide { width: 660px; height: 680px; object-fit: cover; object-position: top; border-radius: 16px; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
             </style></head><body>
               <div class="copy"><div class="brand"><img src="${icon}">Fadeshade</div>
