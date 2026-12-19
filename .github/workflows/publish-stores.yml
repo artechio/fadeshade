@@ -100,12 +100,16 @@ jobs:
 
       - name: Send to Firefox Add-ons
         env:
-          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
-          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
           VERSION: ${{ needs.prepare.outputs.version }}
         # Listed channel: it goes to Mozilla's review like a manual upload. Not waiting for the
-        # review (--approval-timeout 0) keeps the job short.
+        # review (--approval-timeout 0) keeps the job short. Spaces and line breaks pasted
+        # around the keys are dropped (AMO answers "Unknown JWT iss" otherwise).
         run: |
+          WEB_EXT_API_KEY=$(printf '%s' "$AMO_JWT_ISSUER" | tr -d '[:space:]')
+          WEB_EXT_API_SECRET=$(printf '%s' "$AMO_JWT_SECRET" | tr -d '[:space:]')
+          export WEB_EXT_API_KEY WEB_EXT_API_SECRET
           npx --yes web-ext@8 sign \
             --source-dir firefox \
             --artifacts-dir web-ext-artifacts \
