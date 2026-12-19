@@ -420,5 +420,8 @@
   "Not available in this browser": "No disponible en este navegador",
   "Closes filtered tabs.": "Cierra las pestañas filtradas.",
   "Closes {tabs}.": "Cierra {tabs}.",
-  "No tabs to close.": "No hay pestañas que cerrar."
+  "No tabs to close.": "No hay pestañas que cerrar.",
+  "Active": "Activo",
+  "Paused": "En pausa",
+  "Turned off": "Desactivado"
 }

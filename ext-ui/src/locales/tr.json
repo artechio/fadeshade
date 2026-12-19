@@ -399,5 +399,8 @@
   "Not available in this browser": "Bu tarayıcıda kullanılamıyor",
   "Closes filtered tabs.": "Filtrelenen sekmeleri kapatır.",
   "Closes {tabs}.": "Kapatılacak: {tabs}.",
-  "No tabs to close.": "Kapatılacak sekme yok."
+  "No tabs to close.": "Kapatılacak sekme yok.",
+  "Active": "Etkin",
+  "Paused": "Duraklatıldı",
+  "Turned off": "Kapalı"
 }

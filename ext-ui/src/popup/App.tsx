@@ -2,26 +2,23 @@ import { useEffect, useMemo, useState } from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import {
   Alert02Icon,
+  Calendar03Icon,
+  ChartLineData01Icon,
   Delete02Icon,
+  FilterHorizontalIcon,
   Flag02Icon,
   Loading03Icon,
   PauseIcon,
   Settings02Icon,
+  ViewOffSlashIcon,
 } from "@hugeicons/core-free-icons"
 import { toast } from "sonner"
 
 import { FooterLinks } from "@/components/footer-links"
-import { Badge } from "@/components/ui/badge"
+import { IconBadge, WavyShape } from "@/components/noir"
+import { rise, useCountUp, useRipple } from "@/lib/noir-motion"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
+import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card"
 import { Switch } from "@/components/ui/switch"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import {
@@ -417,6 +414,14 @@ export function PopupApp() {
       ? t("Included in filtering. History and blur settings apply.")
       : t("Excluded from filtering. Visits stay in your history.")
 
+  const status: "active" | "paused" | "off" = enabled ? "active" : pausedUntil ? "paused" : "off"
+  const statusWord =
+    status === "active" ? t("Active") : status === "paused" ? t("Paused") : t("Turned off")
+  const active = status === "active" && !loading
+  const panicRipple = useRipple()
+  const today = useCountUp(stats?.removedToday ?? 0)
+  const total = useCountUp(stats?.removedTotal ?? 0)
+
   return (
     <div
       className={
@@ -425,34 +430,115 @@ export function PopupApp() {
           : "bg-background text-foreground w-[360px]"
       }
     >
-      <div className="mx-auto flex w-full max-w-xl flex-col gap-3 p-3">
-        <header className="flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <img
-              src={chrome.runtime.getURL("assets/icon128.png")}
-              alt=""
-              className="size-8 rounded-lg"
-            />
-            <div className="flex min-w-0 flex-col gap-0.5">
-              <h1 className="truncate text-sm font-semibold tracking-tight">Fadeshade</h1>
-              <p
-                className="text-muted-foreground truncate text-[11px] leading-snug"
-                title={pageSupported ? host : undefined}
-              >
-                {loading ? "…" : siteLabel}
-              </p>
-            </div>
-          </div>
-          <Badge
-            variant="outline"
-            className="border-transparent bg-transparent px-1.5 text-[10px] font-normal text-muted-foreground"
+      <div className="mx-auto flex w-full max-w-xl flex-col gap-2.5 p-3">
+        <header className="noir-rise flex items-center justify-between gap-2" style={rise(0)}>
+          <span
+            className="bg-raised-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold"
+            aria-live="polite"
           >
-            v{version}
-          </Badge>
+            <span
+              aria-hidden
+              className={
+                active
+                  ? "noir-live-dot bg-primary text-primary size-1.5 rounded-full"
+                  : "bg-text-3 size-1.5 rounded-full"
+              }
+            />
+            {loading ? "…" : statusWord}
+          </span>
+          <div className="flex min-w-0 items-center gap-1.5">
+            <img src={chrome.runtime.getURL("assets/icon128.png")} alt="" className="size-5" />
+            <h1 className="truncate text-[15px] font-extrabold tracking-[-0.035em]">Fadeshade</h1>
+            <span className="text-text-3 text-[10px] tabular-nums">v{version}</span>
+          </div>
         </header>
 
+        <section
+          className="noir-rise bg-card relative isolate overflow-hidden rounded-[28px] px-4 pt-5 pb-3.5 ring-1 ring-white/[0.06]"
+          style={rise(1)}
+        >
+          <div
+            aria-hidden
+            className={
+              "pointer-events-none absolute -top-24 left-1/2 -z-10 size-64 -translate-x-1/2 rounded-full blur-3xl transition-opacity duration-700 " +
+              (active ? "bg-primary/20 opacity-100" : "opacity-0")
+            }
+          />
+          <div className="flex flex-col items-center gap-2.5">
+            <div key={status} className="noir-pop">
+              <div className={active ? "noir-breathe" : undefined}>
+                <WavyShape
+                  waves={12}
+                  amplitude={0.07}
+                  spinning={active}
+                  fill={active ? "var(--primary)" : "var(--raised-3)"}
+                  className="size-[104px]"
+                >
+                  <img
+                    src={chrome.runtime.getURL("assets/icon128.png")}
+                    alt=""
+                    className="size-12 transition-[filter] duration-500"
+                    style={{
+                      filter: active ? "brightness(0) opacity(0.82)" : "grayscale(1) opacity(0.55)",
+                    }}
+                  />
+                </WavyShape>
+              </div>
+            </div>
+            <h2 className="text-[30px] leading-none font-extrabold tracking-[-0.045em]">
+              {loading ? "…" : statusWord}
+            </h2>
+            <span
+              className="bg-raised-2 inline-flex max-w-full items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium"
+              title={pageSupported ? host : undefined}
+            >
+              {pageSupported ? (
+                <span
+                  aria-hidden
+                  className={
+                    filterSite
+                      ? "bg-tint-rose size-1.5 shrink-0 rounded-full"
+                      : "bg-tint-mint size-1.5 shrink-0 rounded-full"
+                  }
+                />
+              ) : null}
+              <span className="truncate">{loading ? "…" : siteLabel}</span>
+            </span>
+          </div>
+
+          <Button
+            variant="destructive"
+            className={
+              "bg-destructive! hover:bg-destructive! relative mt-4 w-full overflow-hidden text-[13px] font-bold text-[#0a0a0a] hover:brightness-110 " +
+              (mobile ? "h-12 text-sm" : "h-11")
+            }
+            disabled={panicking || loading}
+            onClick={onPanic}
+            onPointerDown={panicRipple.onPointerDown}
+            title={t("Close every filtered tab and clean the last 24 hours of history")}
+          >
+            {panicRipple.layer}
+            {panicking ? (
+              <HugeiconsIcon
+                icon={Loading03Icon}
+                data-icon="inline-start"
+                className="animate-spin"
+              />
+            ) : (
+              <HugeiconsIcon icon={Alert02Icon} data-icon="inline-start" strokeWidth={2.2} />
+            )}
+            {t("Panic")}
+          </Button>
+          <p
+            className="text-muted-foreground mt-2 text-center text-[11px] leading-snug"
+            aria-live="polite"
+          >
+            {previewLine(preview)}
+          </p>
+        </section>
+
         {locked && !loading ? (
-          <div className="bg-muted/50 flex items-center justify-between gap-2 rounded-lg px-3 py-2">
+          <div className="noir-rise bg-raised-2 flex items-center justify-between gap-2 rounded-2xl px-3 py-2.5">
             <p className="text-[11px] leading-snug">
               {t("Settings are locked with a passcode. Cleaning and Panic still work.")}
             </p>
@@ -463,7 +549,7 @@ export function PopupApp() {
         ) : null}
 
         {!enabled && !loading && pausedUntil ? (
-          <div className="bg-muted/50 flex items-center justify-between gap-2 rounded-lg px-3 py-2">
+          <div className="noir-rise bg-raised-2 flex items-center justify-between gap-2 rounded-2xl px-3 py-2.5">
             <p className="text-[11px] leading-snug">
               {pauseOnRestart
                 ? t("Paused until the browser restarts (at most a day).")
@@ -476,45 +562,19 @@ export function PopupApp() {
         ) : null}
 
         {!enabled && !loading && !pausedUntil ? (
-          <p className="text-muted-foreground text-[11px] leading-snug">
+          <p className="text-muted-foreground px-1 text-[11px] leading-snug">
             {t("Extension is off. Automatic history removal and media blurring are paused.")}
           </p>
         ) : null}
 
-        <div className="flex flex-col gap-1">
-          <Button
-            variant="destructive"
-            className={mobile ? "h-12 w-full text-sm" : "h-9 w-full"}
-            disabled={panicking || loading}
-            onClick={onPanic}
-            title={t("Close every filtered tab and clean the last 24 hours of history")}
-          >
-            {panicking ? (
-              <HugeiconsIcon
-                icon={Loading03Icon}
-                data-icon="inline-start"
-                className="animate-spin"
-              />
-            ) : (
-              <HugeiconsIcon icon={Alert02Icon} data-icon="inline-start" />
-            )}
-            {t("Panic")}
-          </Button>
-          <p
-            className="text-muted-foreground text-center text-[11px] leading-snug"
-            aria-live="polite"
-          >
-            {previewLine(preview)}
-          </p>
-        </div>
-
         {welcome && !loading ? (
           <div
-            className="bg-muted/50 flex flex-col gap-1.5 rounded-lg px-3 py-2"
+            className="noir-rise bg-card flex flex-col gap-1.5 rounded-[22px] px-3.5 py-3 ring-1 ring-white/[0.06]"
+            style={rise(2)}
             role="status"
             aria-label={welcome.reason === "install" ? t("Getting started") : t("What’s new")}
           >
-            <p className="text-[12px] font-medium leading-snug">
+            <p className="text-[12px] leading-snug font-semibold">
               {welcome.reason === "install"
                 ? t("Visits to adult sites now leave your history as you browse.")
                 : welcome.from && Number(welcome.from.split(".")[0]) < 3
@@ -560,32 +620,39 @@ export function PopupApp() {
           </div>
         ) : null}
 
-        <Card size="sm" className="gap-0 py-2.5">
-          <CardHeader className="gap-0.5">
-            <CardTitle>{t("Filter this site")}</CardTitle>
-            <CardDescription>
-              {filterDescription}{" "}
-              {pageSupported ? (
-                <button
-                  type="button"
-                  onClick={onWhy}
-                  aria-expanded={Boolean(why)}
-                  className="text-foreground underline-offset-2 hover:underline"
-                >
-                  {why ? t("Hide") : t("Why?")}
-                </button>
-              ) : null}
-            </CardDescription>
-            <CardAction>
-              <Switch
-                checked={pageSupported ? filterSite : false}
-                disabled={loading || !pageSupported || !enabled}
-                onCheckedChange={onFilterChange}
-              />
-            </CardAction>
-          </CardHeader>
+        <Card size="sm" className="noir-rise gap-0 py-3" style={rise(2)}>
+          <div className="flex items-start gap-3 px-3">
+            <IconBadge
+              icon={FilterHorizontalIcon}
+              tint="violet"
+              muted={!pageSupported || !filterSite}
+            />
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <CardTitle>{t("Filter this site")}</CardTitle>
+              <CardDescription>
+                {filterDescription}{" "}
+                {pageSupported ? (
+                  <button
+                    type="button"
+                    onClick={onWhy}
+                    aria-expanded={Boolean(why)}
+                    className="text-foreground font-semibold underline-offset-2 hover:underline"
+                  >
+                    {why ? t("Hide") : t("Why?")}
+                  </button>
+                ) : null}
+              </CardDescription>
+            </div>
+            <Switch
+              className="mt-1.5"
+              checked={pageSupported ? filterSite : false}
+              disabled={loading || !pageSupported || !enabled}
+              onCheckedChange={onFilterChange}
+              aria-label={t("Filter this site")}
+            />
+          </div>
           {why ? (
-            <CardContent className="pt-2">
+            <CardContent className="noir-rise pt-2.5 pl-[60px]">
               <ul className="text-muted-foreground flex list-disc flex-col gap-1 pl-4 text-[11px] leading-snug">
                 {explanationLines(why).map((line) => (
                   <li key={line}>{line}</li>
@@ -595,52 +662,57 @@ export function PopupApp() {
           ) : null}
         </Card>
 
-        <Card size="sm" className="gap-0 py-2.5">
-          <CardHeader className="gap-0.5">
-            <CardTitle>{t("Blur adult images and videos")}</CardTitle>
-            <CardDescription>
-              {t("Blurs detected adult media, including ads, on your device.")}
-            </CardDescription>
-            <CardAction>
-              <Switch
-                checked={blurEnabled}
-                disabled={loading || !enabled}
-                onCheckedChange={onBlurChange}
-              />
-            </CardAction>
-          </CardHeader>
+        <Card size="sm" className="noir-rise gap-0 py-3" style={rise(3)}>
+          <div className="flex items-start gap-3 px-3">
+            <IconBadge icon={ViewOffSlashIcon} tint="rose" muted={!blurEnabled || !enabled} />
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <CardTitle>{t("Blur adult images and videos")}</CardTitle>
+              <CardDescription>
+                {t("Blurs detected adult media, including ads, on your device.")}
+              </CardDescription>
+            </div>
+            <Switch
+              className="mt-1.5"
+              checked={blurEnabled}
+              disabled={loading || !enabled}
+              onCheckedChange={onBlurChange}
+              aria-label={t("Blur adult images and videos")}
+            />
+          </div>
           {pageSupported && blurEnabled && enabled ? (
-            <CardContent className="flex flex-col gap-2 pt-2">
+            <CardContent className="flex flex-col gap-2 pt-3">
               <div className="flex flex-col gap-1.5">
-                <span className="text-[12px] leading-snug">{t("Blur on this site")}</span>
+                <span className="text-muted-foreground text-[11px] font-semibold leading-snug">
+                  {t("Blur on this site")}
+                </span>
                 <ToggleGroup
                   type="single"
                   variant="outline"
                   size="sm"
-                  spacing={2}
+                  spacing={1}
                   value={siteBlur}
                   onValueChange={(value) => onSiteBlurChange(value as BlurMode)}
-                  className="grid w-full grid-cols-3"
+                  className="bg-raised-2 grid w-full grid-cols-3 rounded-full p-1"
                   disabled={loading}
                   aria-label={t("Blur on this site")}
                 >
                   <ToggleGroupItem
                     value="never"
-                    className="w-full"
+                    className="w-full bg-transparent"
                     title={t("Don’t blur anything on this site")}
                   >
                     {t("Off")}
                   </ToggleGroupItem>
                   <ToggleGroupItem
                     value="auto"
-                    className="w-full"
+                    className="w-full bg-transparent"
                     title={t("Blur only what the on-device check flags as adult")}
                   >
                     {t("Detected")}
                   </ToggleGroupItem>
                   <ToggleGroupItem
                     value="always"
-                    className="w-full"
+                    className="w-full bg-transparent"
                     title={t("Blur every image and video on this site")}
                   >
                     {t("All media")}
@@ -671,46 +743,49 @@ export function PopupApp() {
         </Card>
 
         {noHistory ? null : (
-          <Card size="sm" className="gap-2 py-2.5">
-            <CardHeader className="gap-0.5">
-              <CardTitle>{t("Remove matching visits")}</CardTitle>
-              <CardDescription>
-                {t(
-                  "Remove visits to filtered sites from the selected period. Other visits stay in your history.",
-                )}
-              </CardDescription>
-            </CardHeader>
+          <Card size="sm" className="noir-rise gap-3 py-3" style={rise(4)}>
+            <div className="flex items-start gap-3 px-3">
+              <IconBadge icon={Delete02Icon} tint="amber" />
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <CardTitle>{t("Remove matching visits")}</CardTitle>
+                <CardDescription>
+                  {t(
+                    "Remove visits to filtered sites from the selected period. Other visits stay in your history.",
+                  )}
+                </CardDescription>
+              </div>
+            </div>
             <CardContent className="flex flex-col gap-2.5">
               <ToggleGroup
                 type="single"
                 variant="outline"
                 size="sm"
-                spacing={2}
+                spacing={1}
                 value={range}
                 onValueChange={(value) => {
                   if (value) setRange(value as CleanRange)
                   setConfirmAll(false)
                 }}
-                className="grid w-full grid-cols-2"
+                className="bg-raised-2 grid w-full grid-cols-2 rounded-[20px] p-1"
                 disabled={busy || loading}
               >
-                <ToggleGroupItem value="today" className="w-full">
+                <ToggleGroupItem value="today" className="w-full bg-transparent">
                   {t("Today")}
                 </ToggleGroupItem>
-                <ToggleGroupItem value="week" className="w-full">
+                <ToggleGroupItem value="week" className="w-full bg-transparent">
                   {t("This week")}
                 </ToggleGroupItem>
-                <ToggleGroupItem value="month" className="w-full">
+                <ToggleGroupItem value="month" className="w-full bg-transparent">
                   {t("This month")}
                 </ToggleGroupItem>
-                <ToggleGroupItem value="all" className="w-full">
+                <ToggleGroupItem value="all" className="w-full bg-transparent">
                   {t("All time")}
                 </ToggleGroupItem>
               </ToggleGroup>
 
               <Button
                 variant="destructive"
-                className="w-full"
+                className="h-10 w-full"
                 disabled={busy || loading}
                 onClick={onClear}
               >
@@ -730,7 +805,7 @@ export function PopupApp() {
                     : t("Remove matching visits")}
               </Button>
               {confirmAll ? (
-                <div className="flex items-center justify-between gap-2">
+                <div className="noir-rise flex items-center justify-between gap-2">
                   <p className="text-muted-foreground text-[11px] leading-snug">
                     {t("This removes matching visits from all time and can’t be undone.")}
                   </p>
@@ -744,32 +819,43 @@ export function PopupApp() {
         )}
 
         {stats && showStats && !noHistory ? (
-          <div className="grid grid-cols-2 gap-2" aria-label={t("Cleanup stats")}>
-            <div className="bg-muted/50 flex flex-col gap-0.5 rounded-lg px-3 py-2">
-              <span className="text-sm font-semibold tabular-nums">
-                {formatCount(stats.removedToday)}
-              </span>
-              <span className="text-muted-foreground text-[11px] leading-snug">
-                {t("Removed today")}
-              </span>
+          <div
+            className="noir-rise grid grid-cols-2 gap-2.5"
+            style={rise(5)}
+            aria-label={t("Cleanup stats")}
+          >
+            <div className="bg-card flex items-center gap-2.5 rounded-[20px] px-3 py-3 ring-1 ring-white/[0.06]">
+              <IconBadge icon={Calendar03Icon} tint="mint" />
+              <div className="flex min-w-0 flex-col">
+                <span className="text-muted-foreground text-[11px] leading-snug">
+                  {t("Removed today")}
+                </span>
+                <span className="text-[20px] leading-tight font-extrabold tracking-[-0.03em] tabular-nums">
+                  {formatCount(today)}
+                </span>
+              </div>
             </div>
-            <div className="bg-muted/50 flex flex-col gap-0.5 rounded-lg px-3 py-2">
-              <span className="text-sm font-semibold tabular-nums">
-                {formatCount(stats.removedTotal)}
-              </span>
-              <span className="text-muted-foreground text-[11px] leading-snug">
-                {t("Removed in total")}
-              </span>
+            <div className="bg-card flex items-center gap-2.5 rounded-[20px] px-3 py-3 ring-1 ring-white/[0.06]">
+              <IconBadge icon={ChartLineData01Icon} tint="ice" />
+              <div className="flex min-w-0 flex-col">
+                <span className="text-muted-foreground text-[11px] leading-snug">
+                  {t("Removed in total")}
+                </span>
+                <span className="text-[20px] leading-tight font-extrabold tracking-[-0.03em] tabular-nums">
+                  {formatCount(total)}
+                </span>
+              </div>
             </div>
           </div>
         ) : null}
 
-        <Separator />
-
-        <div className="flex flex-col gap-1">
+        <nav
+          className="noir-rise bg-card flex items-center gap-1 rounded-full p-1 ring-1 ring-white/[0.06]"
+          style={rise(6)}
+        >
           <Button
             variant="ghost"
-            className="w-full justify-start"
+            className="h-10 flex-1"
             onClick={() => chrome.runtime.openOptionsPage()}
           >
             <HugeiconsIcon icon={Settings02Icon} data-icon="inline-start" />
@@ -778,7 +864,7 @@ export function PopupApp() {
           {enabled ? (
             <Button
               variant="ghost"
-              className="w-full justify-start"
+              className="h-10 flex-1"
               disabled={loading}
               onClick={() => setPauseChoices(!pauseChoices)}
               aria-expanded={pauseChoices}
@@ -788,26 +874,29 @@ export function PopupApp() {
               {t("Pause…")}
             </Button>
           ) : null}
-          {enabled && pauseChoices ? (
-            <div
-              className={mobile ? "grid grid-cols-2 gap-2 px-1" : "grid grid-cols-3 gap-2 px-1"}
-              aria-label={t("Pause for")}
-            >
-              {SNOOZE_CHOICES.filter((choice) => !(mobile && choice.desktopOnly)).map((choice) => (
+        </nav>
+        {enabled && pauseChoices ? (
+          <div
+            className={mobile ? "grid grid-cols-2 gap-2 px-1" : "grid grid-cols-3 gap-2 px-1"}
+            aria-label={t("Pause for")}
+          >
+            {SNOOZE_CHOICES.filter((choice) => !(mobile && choice.desktopOnly)).map(
+              (choice, index) => (
                 <Button
                   key={String(choice.value)}
                   size="sm"
                   variant="outline"
-                  className={mobile ? "h-11" : undefined}
+                  className={"noir-slide-up " + (mobile ? "h-11" : "h-8")}
+                  style={{ animationDelay: `${index * 50}ms` }}
                   onClick={() => onSnooze(choice.value)}
                 >
                   {choice.label()}
                 </Button>
-              ))}
-            </div>
-          ) : null}
-          <FooterLinks className="px-1" />
-        </div>
+              ),
+            )}
+          </div>
+        ) : null}
+        <FooterLinks className="justify-center px-1" />
       </div>
     </div>
   )

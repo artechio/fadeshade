@@ -2,6 +2,13 @@
 
 All notable changes to Fadeshade (formerly NSFW Safe History) are documented here.
 
+## [3.2.0] — 2026-12-19
+
+### Changed
+- **Noir look:** a new dark design for the popup and Settings, inspired by the Noir interface of ZedSecure. Carbon backgrounds, bolder headings and the brand green as the one accent colour
+- **Popup:** a status card at the top shows whether Fadeshade is active, paused or off, with the current site and a solid Panic button. Each section has a coloured icon, and the cleanup counts count up when the popup opens
+- **Animations:** sections come in one after another, switches and the choice buttons move with a little spring, the status shape turns slowly while Fadeshade is active, and Panic shows a ripple where you press it. Nothing moves if your system is set to reduce motion
+
 ## [3.1.0] — 2026-12-12
 
 ### Added
