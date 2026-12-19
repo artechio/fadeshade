@@ -1,0 +1,145 @@
+name: Publish to stores
+
+# Sends a GitHub release to Firefox Add-ons and Microsoft Edge Add-ons for review.
+# Run it by hand: Actions → Publish to stores → Run workflow. Nothing is sent on push.
+#
+# Secrets (Settings → Secrets and variables → Actions):
+#   AMO_JWT_ISSUER, AMO_JWT_SECRET    addons.mozilla.org → Developer Hub → Manage API Keys
+#   EDGE_PRODUCT_ID, EDGE_CLIENT_ID,  Partner Center → Microsoft Edge → Publish API
+#   EDGE_API_KEY                      (the product ID is on the extension's overview page)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to send, like v3.2.0 (blank = the latest release)
+        required: false
+        default: ''
+      stores:
+        description: Where to send it
+        type: choice
+        options:
+          - both
+          - firefox
+          - edge
+        default: both
+      notes:
+        description: Notes for the reviewers (blank = a link to the release notes)
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-stores
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      version: ${{ steps.release.outputs.version }}
+      notes: ${{ steps.release.outputs.notes }}
+    steps:
+      - name: Find the release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          NOTES: ${{ inputs.notes }}
+          STORES: ${{ inputs.stores }}
+        run: |
+          if [ -z "$TAG" ]; then
+            TAG=$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" --jq .tag_name)
+          fi
+          gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" --jq .tag_name > /dev/null
+          version="${TAG#v}"
+          if [ -z "$NOTES" ]; then
+            NOTES="Changes in ${version}: https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          {
+            echo "notes<<NOTES_END"
+            echo "$NOTES"
+            echo "NOTES_END"
+          } >> "$GITHUB_OUTPUT"
+          echo "Sending ${TAG} to: ${STORES}" >> "$GITHUB_STEP_SUMMARY"
+
+  firefox:
+    needs: prepare
+    if: inputs.stores == 'both' || inputs.stores == 'firefox'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Download the release files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern "fadeshade-firefox-${VERSION}.zip" --pattern "fadeshade-source-${VERSION}.zip"
+          mkdir firefox
+          unzip -q "fadeshade-firefox-${VERSION}.zip" -d firefox
+
+      - name: Check the secrets
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          if [ -z "$AMO_JWT_ISSUER" ] || [ -z "$AMO_JWT_SECRET" ]; then
+            echo "::error::Add AMO_JWT_ISSUER and AMO_JWT_SECRET in Settings → Secrets and variables → Actions (from addons.mozilla.org → Manage API Keys)."
+            exit 1
+          fi
+
+      - name: Send to Firefox Add-ons
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        # Listed channel: it goes to Mozilla's review like a manual upload. Not waiting for the
+        # review (--approval-timeout 0) keeps the job short.
+        run: |
+          npx --yes web-ext@8 sign \
+            --source-dir firefox \
+            --artifacts-dir web-ext-artifacts \
+            --channel listed \
+            --upload-source-code "fadeshade-source-${VERSION}.zip" \
+            --approval-timeout 0
+          echo "Firefox Add-ons: ${VERSION} sent for review." >> "$GITHUB_STEP_SUMMARY"
+
+  edge:
+    needs: prepare
+    if: inputs.stores == 'both' || inputs.stores == 'edge'
+    runs-on: ubuntu-latest
+    steps:
+      # The publishing script comes from main, so older releases can be sent too.
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Download the release file
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "fadeshade-${VERSION}.zip"
+
+      - name: Send to Microsoft Edge Add-ons
+        env:
+          EDGE_PRODUCT_ID: ${{ secrets.EDGE_PRODUCT_ID }}
+          EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+          EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          NOTES: ${{ needs.prepare.outputs.notes }}
+        run: |
+          node scripts/publish-edge.js "fadeshade-${VERSION}.zip" "$NOTES"
+          echo "Edge Add-ons: ${VERSION} sent for review." >> "$GITHUB_STEP_SUMMARY"
