@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security problem
+    url: https://github.com/artechio/fadeshade/security/advisories/new
+    about: Report vulnerabilities privately, not in a public issue.
+  - name: Privacy policy
+    url: https://github.com/artechio/fadeshade/blob/main/PRIVACY.md
+    about: What the extension stores and what it never sends.

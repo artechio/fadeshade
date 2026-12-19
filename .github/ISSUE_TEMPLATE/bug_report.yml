@@ -1,0 +1,55 @@
+name: Bug report
+description: Something doesn't work, or the extension shows an error.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. **Please don't post links to adult content, screenshots of it, or your browsing history.** Describe the page instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Settings
+        2. Turn on …
+        3. …
+    validations:
+      required: true
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      options:
+        - Microsoft Edge (desktop)
+        - Microsoft Edge (Android)
+        - Google Chrome
+        - Firefox (desktop)
+        - Firefox (Android)
+        - Other Chromium browser (say which below)
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Browser and Fadeshade versions
+      description: Settings → Self-check shows both.
+      placeholder: Edge 131, Fadeshade 3.1.0
+    validations:
+      required: true
+  - type: textarea
+    id: selfcheck
+    attributes:
+      label: Self-check result (optional)
+      description: Anything Self-check marks as a problem.
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?

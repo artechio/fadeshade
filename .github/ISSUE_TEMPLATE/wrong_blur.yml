@@ -1,0 +1,44 @@
+name: Wrong blur
+description: A safe image was blurred, or an adult one wasn't.
+labels: [blur]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Don't post the image, a screenshot of it, or a link to an adult page.** A description is enough.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What went wrong?
+      options:
+        - A safe image or video was blurred
+        - An adult image or video wasn't blurred
+        - Something else was blurred (icons, ads, page background)
+        - Blur broke the page (layout, clicks, video player)
+    validations:
+      required: true
+  - type: input
+    id: site
+    attributes:
+      label: Site
+      description: For a safe site, the address is fine. For an adult site, just say "adult site".
+      placeholder: news.example.com
+  - type: textarea
+    id: describe
+    attributes:
+      label: Describe the media
+      description: What it shows, and whether it's a photo, a drawing, a video, a background image…
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: Blur settings
+      description: Settings → Blur adult images and videos. Strength, threshold and any changed options.
+  - type: input
+    id: versions
+    attributes:
+      label: Browser and Fadeshade versions
+      placeholder: Firefox 133, Fadeshade 3.1.0
+    validations:
+      required: true
